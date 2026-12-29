@@ -1,19 +1,34 @@
 # Sleeve
 
-You need a Cloudflare account and Node.js. Run these inside this folder.
+Sleeve is a full-stack music site. It uses Cloudflare Pages for the website and API,
+Cloudflare D1 for accounts and releases, and R2 for music and image uploads. GitHub
+Pages cannot run the API or store uploads, so it is not a suitable host for this app.
 
-1. `npx wrangler login`
-2. `npx wrangler d1 create music-db`, then paste the database_id into `wrangler.toml`
-   (if Wrangler offers to add the config for you, say no)
-3. `npx wrangler r2 bucket create music-files` (R2 may ask you to add a payment method first)
-4. `npx wrangler d1 execute music-db --remote --file=schema.sql`
-5. `npx wrangler pages project create music-site` (production branch: main)
-6. `npx wrangler pages deploy --branch=main`
+## First-time setup
 
-If the name `music-site` is taken, change it in `wrangler.toml` and in the commands.
+You need a Cloudflare account, Node.js, and Wrangler. Run these commands from the
+repository root:
 
-To test on your computer: `npx wrangler d1 execute music-db --local --file=schema.sql`,
-then `npx wrangler pages dev`.
+1. Log in with `npx wrangler login`.
+2. Create the database with `npx wrangler d1 create music-db`. Copy the returned
+   `database_id` into `wrangler.toml`, replacing `PASTE_YOUR_DATABASE_ID`.
+3. Create the upload bucket with `npx wrangler r2 bucket create music-files`.
+4. Create the Pages project with
+   `npx wrangler pages project create music-site --production-branch=main`.
+5. Initialize the database with
+   `npx wrangler d1 execute music-db --remote --file=schema.sql`.
+6. In the repository's **Settings → Secrets and variables → Actions**, add:
+   - `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with Cloudflare Pages edit access.
+   - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID.
+
+Once configured, every push to `main` deploys the site to Cloudflare Pages. You can
+also run the **Deploy to Cloudflare Pages** workflow manually from the Actions tab.
+The deployment URL is shown in the workflow run. The Pages project must exist before
+the first workflow run.
+
+For local development, initialize a local database with
+`npx wrangler d1 execute music-db --local --file=schema.sql`, then run
+`npx wrangler pages dev`.
 
 Dragging the folder into the Cloudflare dashboard won't work, because it skips the `functions` folder.
 
